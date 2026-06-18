@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VisionSuite | Person Detection & Enhancement</title>
+  <link rel="icon" type="image/png" href="/static/favicon.png"/>
+  <link rel="shortcut icon" type="image/png" href="/static/favicon.png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="nav-brand">
+    <img src="/static/logo.png" alt="VisionSuite" class="nav-logo-img"/>
+  </div>
+  <div class="nav-pills">
+    <span class="pill pill-green"><span class="dot"></span>Server Online</span>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="hero-badge">AI-Powered Visual Intelligence</div>
+    <h1>Detect. Enhance. <span class="gradient-text">Analyze.</span></h1>
+    <p>Upload any image or video. VisionSuite automatically enhances blurry pixels, detects every person present, and extracts individual crops — all in one pass.</p>
+    <div class="feature-pills">
+      <span class="fpill">🔍 Person Detection</span>
+      <span class="fpill">✨ Pixel Enhancement</span>
+      <span class="fpill">🎬 Video Analysis</span>
+      <span class="fpill">✂️ Auto Crop</span>
+    </div>
+  </div>
+</section>
+
+<!-- Main App -->
+<main class="app-wrap">
+
+  <!-- Upload Panel -->
+  <div class="upload-panel" id="upload-panel">
+    <div class="upload-zone" id="upload-zone">
+      <div class="uz-icon">📁</div>
+      <p class="uz-title">Drop your image or video here</p>
+      <p class="uz-sub">JPG, PNG, MP4, AVI, MOV — up to 500 MB</p>
+      <button class="btn-outline" onclick="event.stopPropagation(); document.getElementById('file-input').click()">
+        Browse File
+      </button>
+      <input type="file" id="file-input" accept="image/*,video/*" hidden/>
+    </div>
+
+    <!-- File preview -->
+    <div class="file-preview hidden" id="file-preview">
+      <div class="fp-info">
+        <span class="fp-icon" id="fp-icon">🖼️</span>
+        <div>
+          <div class="fp-name" id="fp-name">filename.jpg</div>
+          <div class="fp-size" id="fp-size">0 KB</div>
+        </div>
+        <button class="fp-clear" id="fp-clear">✕</button>
+      </div>
+
+      <!-- Optional: search for specific person -->
+      <div class="ref-section">
+        <div class="ref-toggle" id="ref-toggle">
+          <span class="ref-toggle-icon" id="ref-toggle-icon">＋</span>
+          <span>Search for a specific person <span class="ref-optional">optional</span></span>
+        </div>
+        <div class="ref-body hidden" id="ref-body">
+          <p class="ref-hint">Upload a photo of the person you want to find. If not uploaded, all persons will be detected normally.</p>
+          <div class="ref-upload" id="ref-upload-zone">
+            <div class="ref-preview hidden" id="ref-preview">
+              <img id="ref-img-preview" src="" alt="Reference"/>
+              <button class="ref-clear-btn" id="ref-clear-btn">✕</button>
+            </div>
+            <div class="ref-placeholder" id="ref-placeholder">
+              <span>👤</span>
+              <p>Upload reference photo</p>
+              <button class="btn-outline" style="font-size:0.75rem;padding:0.35rem 0.9rem"
+                onclick="event.stopPropagation(); document.getElementById('ref-input').click()">
+                Choose Photo
+              </button>
+            </div>
+            <input type="file" id="ref-input" accept="image/*" hidden/>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="process-btn">
+        <span id="process-btn-text">⚡ Run Analysis</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Progress bar (video) -->
+  <div class="progress-wrap hidden" id="progress-wrap">
+    <div class="progress-label" id="progress-label">Processing video...</div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-bar-fill"></div>
+    </div>
+    <div class="progress-pct" id="progress-pct">0%</div>
+  </div>
+
+  <!-- Results -->
+  <div class="results hidden" id="results">
+
+    <!-- Summary bar -->
+    <div class="summary-bar">
+      <div class="sum-card">
+        <span class="sum-val" id="sum-persons">0</span>
+        <span class="sum-label">Persons Found</span>
+      </div>
+      <div class="sum-card" id="sum-match-card" style="display:none">
+        <span class="sum-val" id="sum-matches" style="color:var(--green)">0</span>
+        <span class="sum-label">Matches Found</span>
+      </div>
+      <div class="sum-card" id="sum-enhanced-card">
+        <span class="sum-val" id="sum-enhanced">—</span>
+        <span class="sum-label">Enhancement</span>
+      </div>
+      <div class="sum-card" id="sum-blur-card">
+        <span class="sum-val" id="sum-blur">—</span>
+        <span class="sum-label">Blur Score</span>
+      </div>
+      <div class="sum-card" id="sum-frames-card" style="display:none">
+        <span class="sum-val" id="sum-frames">—</span>
+        <span class="sum-label">Frames Sampled</span>
+      </div>
+    </div>
+
+    <!-- Image comparison -->
+    <div class="img-section" id="img-section">
+      <div class="img-tabs">
+        <button class="img-tab active" data-target="tab-annotated">Detected</button>
+        <button class="img-tab" data-target="tab-enhanced" id="tab-enhanced-btn">Enhanced</button>
+        <button class="img-tab" data-target="tab-original">Original</button>
+      </div>
+      <div class="img-panels">
+        <div class="img-panel active" id="tab-annotated">
+          <img id="img-annotated" src="" alt="Annotated"/>
+        </div>
+        <div class="img-panel" id="tab-enhanced">
+          <img id="img-enhanced" src="" alt="Enhanced"/>
+        </div>
+        <div class="img-panel" id="tab-original">
+          <img id="img-original" src="" alt="Original"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Person crops -->
+    <div class="crops-section">
+      <div class="crops-header">
+        <h3>Detected Persons</h3>
+        <span class="crops-count" id="crops-count">0 found</span>
+      </div>
+      <div class="crops-grid" id="crops-grid"></div>
+      <div class="no-persons hidden" id="no-persons">
+        <span>🔍</span>
+        <p>No persons detected in this media.</p>
+      </div>
+    </div>
+
+    <!-- Reset -->
+    <div style="text-align:center;margin-top:2rem">
+      <button class="btn-outline" id="reset-btn">↺ Analyze Another File</button>
+    </div>
+  </div>
+
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand-col">
+        <img src="/static/logo.png" alt="ZENSTRO" class="footer-logo"/>
+        <p class="footer-tagline">AI-Powered Visual Intelligence Platform</p>
+        <p class="footer-copy">Made by <strong>ZENSTRO</strong> &copy; 2026</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="https://www.zenstro.space" target="_blank">www.zenstro.space</a>
+        <a href="https://www.shubham.zenstro.space" target="_blank">www.shubham.zenstro.space</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>CEO — Shubham Pathak</h4>
+        <a href="mailto:ceo@zenstro.space">ceo@zenstro.space</a>
+        <a href="https://wa.me/918395897002" target="_blank">+91 83958 97002 (WhatsApp)</a>
+        <a href="tel:+918395897002">+91 83958 97002 (Call)</a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>VisionSuite &nbsp;·&nbsp; Built by ZENSTRO &nbsp;·&nbsp; All rights reserved 2026</span>
+    </div>
+  </div>
+</footer>
+
+<div class="watermark">Made by ZENSTRO</div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
