@@ -3,209 +3,712 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>VisionSuite | Person Detection & Enhancement</title>
+  <title>ZENSTRO PhotoFinder: 1-Click Event Photo Search and 100+ Crowd Headcount</title>
+  <meta name="description" content="Find every photo of a specific person across thousands of event images in one click and count total heads in 100+ person crowds. Built by ZENSTRO (zenstro.in)."/>
+  <meta name="robots" content="index, follow, max-image-preview:large"/>
+  <link rel="canonical" href="https://zenstro.in/"/>
+
+  <!-- Open Graph & Social Meta -->
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="ZENSTRO PhotoFinder"/>
+  <meta property="og:title" content="ZENSTRO PhotoFinder: 1-Click Event Photo Search and Crowd Headcount"/>
+  <meta property="og:description" content="Upload event folders or ZIP archives, count total headcount in dense crowds, and extract every photo of one person in a single click."/>
+  <meta property="og:url" content="https://zenstro.in/"/>
+  <meta property="og:image" content="https://zenstro.in/static/logo.png"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:title" content="ZENSTRO PhotoFinder: 1-Click Event Photo Search"/>
+  <meta name="twitter:description" content="Search thousands of event photos for one person in a single click and measure 100+ crowd headcounts."/>
+
+  <!-- Favicon -->
   <link rel="icon" type="image/png" href="/static/favicon.png"/>
   <link rel="shortcut icon" type="image/png" href="/static/favicon.png"/>
+  <link rel="apple-touch-icon" href="/static/favicon.png"/>
+
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="/static/css/style.css"/>
-  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+  <!-- Structured Data for Google Rich Results, Bing, and Search Discovery -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "name": "ZENSTRO",
+        "url": "https://zenstro.in",
+        "logo": "https://zenstro.in/static/logo.png",
+        "email": "ceo@zenstro.space",
+        "telephone": "+91-83958-97002",
+        "sameAs": [
+          "https://zenstro.in"
+        ]
+      },
+      {
+        "@type": "WebApplication",
+        "name": "ZENSTRO PhotoFinder",
+        "url": "https://zenstro.in/",
+        "applicationCategory": "PhotographyApplication",
+        "operatingSystem": "Web",
+        "description": "Smart event photo finder and crowd headcount tool that retrieves all photos of one person across thousands of event pictures in one click and counts 100+ person crowds.",
+        "creator": {
+          "@type": "Organization",
+          "name": "ZENSTRO",
+          "url": "https://zenstro.in"
+        },
+        "featureList": [
+          "One-click person search across large event photo folders and ZIP archives",
+          "Multi-scale crowd headcount detection for 100+ person gatherings",
+          "128-D facial embedding matching resistant to outfit changes",
+          "Automatic blur scoring and sharpening prior to indexing",
+          "One-click ZIP export of matched original images"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do I find all photos of one person in thousands of event pictures?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Select your event photos, folder, or ZIP archive in the Event Album Finder tab to index all faces. Then upload one reference selfie or click any detected face thumbnail to retrieve every matching photo in one click and export them as a ZIP archive."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does headcounting work for crowds of 100 or more people?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ZENSTRO PhotoFinder runs multi-scale tiled person detection combined with face detection. Any visible back-row head missed by body boxes is added to the count, while internal tile-edge filtering prevents split bodies from being double counted."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does face search still work if someone changes clothes or lighting changes?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The matcher compares 128-dimensional aligned facial identity vectors extracted from facial landmarks rather than clothing colors, so matches remain consistent across different outfits and lighting conditions."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which file formats and batch sizes are supported?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The batch indexer accepts JPG, JPEG, PNG, BMP, WEBP, TIFF images, entire folders, and ZIP archives, uploading files in chunked batches so large albums process reliably without browser timeouts."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How long are uploaded event photos stored?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Event photos are kept only in temporary session storage during your active session. Clicking New Event deletes all session files immediately, and inactive sessions expire automatically after 4 hours."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js" defer></script>
+  <script src="/static/js/app.js" defer></script>
 </head>
 <body>
 
-<!-- Navbar -->
-<nav class="navbar">
-  <div class="nav-brand">
-    <img src="/static/logo.png" alt="VisionSuite" class="nav-logo-img"/>
+<header class="navbar">
+  <a href="#top" class="nav-brand">
+    <img src="/static/logo.png" alt="ZENSTRO" class="nav-logo-img" width="120" height="36"/>
+    <span class="nav-product-tag">PhotoFinder</span>
+  </a>
+  <nav class="nav-links" aria-label="Main navigation">
+    <a href="#workspace">Photo Finder</a>
+    <a href="#capabilities">Capabilities</a>
+    <a href="#how-it-works">Workflow</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <div class="nav-actions">
+    <span class="status-tag" id="server-status-tag"><span class="dot" aria-hidden="true"></span>Server Online</span>
+    <a href="https://zenstro.in" target="_blank" rel="noopener" class="nav-cta">zenstro.in</a>
   </div>
-  <div class="nav-pills">
-    <span class="pill pill-green"><span class="dot"></span>Server Online</span>
-  </div>
-</nav>
+</header>
 
-<!-- Hero -->
-<section class="hero">
-  <div class="hero-glow"></div>
+<section class="hero" id="top">
   <div class="hero-content">
-    <div class="hero-badge">AI-Powered Visual Intelligence</div>
-    <h1>Detect. Enhance. <span class="gradient-text">Analyze.</span></h1>
-    <p>Upload any image or video. VisionSuite automatically enhances blurry pixels, detects every person present, and extracts individual crops — all in one pass.</p>
-    <div class="feature-pills">
-      <span class="fpill">🔍 Person Detection</span>
-      <span class="fpill">✨ Pixel Enhancement</span>
-      <span class="fpill">🎬 Video Analysis</span>
-      <span class="fpill">✂️ Auto Crop</span>
-    </div>
+    <p class="hero-kicker">ZENSTRO.IN &middot; EVENT PHOTO RETRIEVAL &amp; CROWD COUNTER</p>
+    <h1>Find Every Photo of One Person Across Thousands of Event Images</h1>
+    <p class="hero-lead">
+      Upload an event folder or ZIP archive to index every face, count total headcount in 100+ person crowds, and extract every matching photo of any individual in one click.
+    </p>
+    <ul class="feature-list">
+      <li>1-Click Person Search</li>
+      <li>100+ Crowd Headcount</li>
+      <li>Folder &amp; ZIP Batch Upload</li>
+      <li>1-Click Matched ZIP Download</li>
+      <li>Automatic Blur Recovery</li>
+    </ul>
   </div>
 </section>
 
-<!-- Main App -->
-<main class="app-wrap">
+<main class="app-wrap" id="workspace">
 
-  <!-- Upload Panel -->
-  <div class="upload-panel" id="upload-panel">
-    <div class="upload-zone" id="upload-zone">
-      <div class="uz-icon">📁</div>
-      <p class="uz-title">Drop your image or video here</p>
-      <p class="uz-sub">JPG, PNG, MP4, AVI, MOV — up to 500 MB</p>
-      <button class="btn-outline" onclick="event.stopPropagation(); document.getElementById('file-input').click()">
-        Browse File
-      </button>
-      <input type="file" id="file-input" accept="image/*,video/*" hidden/>
-    </div>
+  <!-- Mode Switcher -->
+  <div class="mode-switcher" role="tablist" aria-label="Analysis modes">
+    <button class="mode-tab active" data-mode="event" id="tab-btn-event" type="button" role="tab" aria-selected="true">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="M21 15l-5-5L5 19"/></svg>
+      <span>Event Album Finder <small>Batch Folders &amp; ZIP</small></span>
+    </button>
+    <button class="mode-tab" data-mode="single" id="tab-btn-single" type="button" role="tab" aria-selected="false">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Crowd Headcount <small>100+ Person Photo</small></span>
+    </button>
+    <button class="mode-tab" data-mode="video" id="tab-btn-video" type="button" role="tab" aria-selected="false">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg>
+      <span>Video Finder <small>MP4, AVI, MOV</small></span>
+    </button>
+  </div>
 
-    <!-- File preview -->
-    <div class="file-preview hidden" id="file-preview">
-      <div class="fp-info">
-        <span class="fp-icon" id="fp-icon">🖼️</span>
-        <div>
-          <div class="fp-name" id="fp-name">filename.jpg</div>
-          <div class="fp-size" id="fp-size">0 KB</div>
+  <!-- MODE 1: EVENT ALBUM FINDER -->
+  <section id="mode-event" class="mode-panel active">
+
+    <div class="upload-panel wide" id="event-upload-panel">
+      <div class="upload-zone" id="event-drop-zone">
+        <div class="uz-icon-box" aria-hidden="true">
+          <svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         </div>
-        <button class="fp-clear" id="fp-clear">✕</button>
+        <p class="uz-title">Drop event photos, a folder, or a ZIP archive here</p>
+        <p class="uz-sub">Supports JPG, PNG, WEBP, BMP, TIFF, and .zip albums for high-volume indexing</p>
+        <div class="uz-actions">
+          <button class="btn-outline" type="button" onclick="event.stopPropagation(); document.getElementById('event-files-input').click()">
+            Select Photos
+          </button>
+          <button class="btn-outline" type="button" onclick="event.stopPropagation(); document.getElementById('event-folder-input').click()">
+            Select Folder
+          </button>
+          <button class="btn-outline" type="button" onclick="event.stopPropagation(); document.getElementById('event-zip-input').click()">
+            Upload ZIP
+          </button>
+        </div>
+        <input type="file" id="event-files-input" accept="image/*,.zip" multiple hidden/>
+        <input type="file" id="event-folder-input" webkitdirectory directory multiple hidden/>
+        <input type="file" id="event-zip-input" accept=".zip,application/zip" hidden/>
       </div>
 
-      <!-- Optional: search for specific person -->
-      <div class="ref-section">
-        <div class="ref-toggle" id="ref-toggle">
-          <span class="ref-toggle-icon" id="ref-toggle-icon">＋</span>
-          <span>Search for a specific person <span class="ref-optional">optional</span></span>
+      <div class="file-preview hidden" id="event-queue-box">
+        <div class="fp-info">
+          <span class="fp-icon-box" aria-hidden="true">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          </span>
+          <div>
+            <div class="fp-name" id="event-queue-title">0 photos queued</div>
+            <div class="fp-size" id="event-queue-size">0 MB total</div>
+          </div>
+          <button class="fp-clear" id="event-queue-clear" type="button" title="Clear selection" aria-label="Clear selection">x</button>
         </div>
-        <div class="ref-body hidden" id="ref-body">
-          <p class="ref-hint">Upload a photo of the person you want to find. If not uploaded, all persons will be detected normally.</p>
-          <div class="ref-upload" id="ref-upload-zone">
-            <div class="ref-preview hidden" id="ref-preview">
-              <img id="ref-img-preview" src="" alt="Reference"/>
-              <button class="ref-clear-btn" id="ref-clear-btn">✕</button>
+
+        <div class="scan-mode-row">
+          <label class="scan-label">Detection Mode:</label>
+          <div class="scan-pills">
+            <label class="scan-option">
+              <input type="radio" name="event-detect-mode" value="fast" checked/>
+              <span>Smart Event <small>Headcount and Faces</small></span>
+            </label>
+            <label class="scan-option">
+              <input type="radio" name="event-detect-mode" value="crowd"/>
+              <span>Dense Crowd 100+ <small>4x4 Multi-Tile Scan</small></span>
+            </label>
+            <label class="scan-option">
+              <input type="radio" name="event-detect-mode" value="faces_only"/>
+              <span>Fast Faces Only <small>Fastest for 1,000+ Photos</small></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="ref-section">
+          <div class="ref-toggle" id="event-pre-ref-toggle">
+            <span class="ref-toggle-icon" id="event-pre-ref-icon">+</span>
+            <span>Attach target person photo upfront <span class="ref-optional">Optional</span></span>
+          </div>
+          <div class="ref-body hidden" id="event-pre-ref-body">
+            <p class="ref-hint">Upload one clear face photo of the person to find. You can also run searches after indexing finishes.</p>
+            <div class="ref-upload" id="event-pre-ref-zone">
+              <div class="ref-preview hidden" id="event-pre-ref-preview">
+                <img id="event-pre-ref-img" src="" alt="Target Person"/>
+                <button class="ref-clear-btn" id="event-pre-ref-clear" type="button" aria-label="Remove reference photo">x</button>
+              </div>
+              <div class="ref-placeholder" id="event-pre-ref-placeholder">
+                <p>Upload target person selfie</p>
+                <button class="btn-outline small" type="button" onclick="event.stopPropagation(); document.getElementById('event-pre-ref-input').click()">
+                  Choose Photo
+                </button>
+              </div>
+              <input type="file" id="event-pre-ref-input" accept="image/*" hidden/>
             </div>
-            <div class="ref-placeholder" id="ref-placeholder">
-              <span>👤</span>
-              <p>Upload reference photo</p>
-              <button class="btn-outline" style="font-size:0.75rem;padding:0.35rem 0.9rem"
-                onclick="event.stopPropagation(); document.getElementById('ref-input').click()">
-                Choose Photo
+          </div>
+        </div>
+
+        <button class="btn-primary" id="event-start-btn" type="button">
+          <span id="event-start-btn-text">Index Event Photos and Count Heads</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="progress-wrap hidden" id="event-progress-wrap">
+      <div class="progress-head">
+        <span class="progress-label" id="event-progress-label">Indexing event photos...</span>
+        <span class="progress-pct" id="event-progress-pct">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="event-progress-fill"></div>
+      </div>
+      <div class="progress-stats" id="event-progress-stats">Starting upload...</div>
+    </div>
+
+    <div class="event-dashboard hidden" id="event-dashboard">
+      <div class="summary-bar">
+        <div class="sum-card">
+          <span class="sum-val" id="ev-sum-photos">0</span>
+          <span class="sum-label">Event Photos Indexed</span>
+        </div>
+        <div class="sum-card">
+          <span class="sum-val" id="ev-sum-headcount">0</span>
+          <span class="sum-label">Total Headcount</span>
+        </div>
+        <div class="sum-card">
+          <span class="sum-val" id="ev-sum-faces">0</span>
+          <span class="sum-label">Faces Indexed</span>
+        </div>
+        <div class="sum-card highlight-green">
+          <span class="sum-val" id="ev-sum-matches" style="color:var(--green)">0</span>
+          <span class="sum-label">Matched Photos</span>
+        </div>
+      </div>
+
+      <div class="finder-bar">
+        <div class="finder-left">
+          <div class="finder-selfie-box" id="ev-ref-box" onclick="document.getElementById('ev-ref-input').click()">
+            <img id="ev-ref-img" src="" alt="Target Person" class="hidden"/>
+            <div id="ev-ref-empty" class="finder-selfie-empty">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <small>Target Photo</small>
+            </div>
+            <input type="file" id="ev-ref-input" accept="image/*" hidden/>
+          </div>
+          <div class="finder-controls">
+            <h3>1-Click Person Finder</h3>
+            <p class="finder-sub" id="ev-search-status">Upload a reference photo or click any detected face below to retrieve all matching photos.</p>
+            <div class="finder-actions-row">
+              <button class="btn-primary compact" id="ev-search-btn" type="button">
+                Find Photos in 1 Click
               </button>
+              <button class="btn-outline small hidden" id="ev-clear-search-btn" type="button">
+                Clear Search
+              </button>
+              <div class="threshold-control">
+                <label for="ev-threshold">Match Strictness: <strong id="ev-threshold-val">Balanced (36%)</strong></label>
+                <input type="range" id="ev-threshold" min="0.26" max="0.50" step="0.02" value="0.36"/>
+              </div>
             </div>
-            <input type="file" id="ref-input" accept="image/*" hidden/>
+          </div>
+        </div>
+
+        <div class="finder-right">
+          <button class="btn-green hidden" id="ev-download-zip-btn" type="button">
+            Download Matched ZIP
+          </button>
+          <button class="btn-outline small" id="ev-add-more-btn" type="button">
+            + Add More Photos
+          </button>
+          <button class="btn-outline small" id="ev-reset-btn" type="button">
+            New Event
+          </button>
+        </div>
+      </div>
+
+      <div class="faces-strip-wrap hidden" id="ev-faces-wrap">
+        <div class="faces-strip-head">
+          <h4>Detected Faces in Event <small>(Click any face to find all photos of that person)</small></h4>
+          <span class="crops-count" id="ev-faces-badge">0 faces</span>
+        </div>
+        <div class="faces-strip" id="ev-faces-strip"></div>
+      </div>
+
+      <div class="gallery-tabs">
+        <button class="gallery-tab active" data-evtab="matched" id="ev-tab-matched" type="button">
+          Matched Photos <span class="tab-badge" id="ev-tab-matched-count">0</span>
+        </button>
+        <button class="gallery-tab" data-evtab="all" id="ev-tab-all" type="button">
+          All Photos and Headcounts <span class="tab-badge" id="ev-tab-all-count">0</span>
+        </button>
+      </div>
+
+      <div class="ev-gallery-grid" id="ev-matched-grid"></div>
+      <div class="no-persons hidden" id="ev-matched-empty">
+        <p id="ev-matched-empty-msg">Upload a reference photo or click a detected face above to find every photo of that person.</p>
+      </div>
+
+      <div class="ev-gallery-grid hidden" id="ev-all-grid"></div>
+    </div>
+  </section>
+
+  <!-- MODE 2: SINGLE CROWD PHOTO ANALYSIS -->
+  <section id="mode-single" class="mode-panel">
+    <div class="upload-panel" id="single-upload-panel">
+      <div class="upload-zone" id="upload-zone">
+        <div class="uz-icon-box" aria-hidden="true">
+          <svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <p class="uz-title">Drop a 100+ crowd photo or single event image here</p>
+        <p class="uz-sub">JPG, PNG, WEBP, BMP: Multi-tile detection counts heads and indexes faces</p>
+        <button class="btn-outline" type="button" onclick="event.stopPropagation(); document.getElementById('file-input').click()">
+          Browse Image
+        </button>
+        <input type="file" id="file-input" accept="image/*" hidden/>
+      </div>
+
+      <div class="file-preview hidden" id="file-preview">
+        <div class="fp-info">
+          <span class="fp-icon-box" id="fp-icon" aria-hidden="true">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="M21 15l-5-5L5 19"/></svg>
+          </span>
+          <div>
+            <div class="fp-name" id="fp-name">filename.jpg</div>
+            <div class="fp-size" id="fp-size">0 KB</div>
+          </div>
+          <button class="fp-clear" id="fp-clear" type="button" aria-label="Clear file">x</button>
+        </div>
+
+        <div class="ref-section">
+          <div class="ref-toggle" id="ref-toggle">
+            <span class="ref-toggle-icon" id="ref-toggle-icon">+</span>
+            <span>Locate a specific person in this crowd <span class="ref-optional">Optional</span></span>
+          </div>
+          <div class="ref-body hidden" id="ref-body">
+            <p class="ref-hint">Upload a photo of the person to highlight in the crowd. Leave empty to count total headcount and extract all detected individuals.</p>
+            <div class="ref-upload" id="ref-upload-zone">
+              <div class="ref-preview hidden" id="ref-preview">
+                <img id="ref-img-preview" src="" alt="Reference"/>
+                <button class="ref-clear-btn" id="ref-clear-btn" type="button" aria-label="Remove reference">x</button>
+              </div>
+              <div class="ref-placeholder" id="ref-placeholder">
+                <p>Upload reference photo</p>
+                <button class="btn-outline small" type="button" onclick="event.stopPropagation(); document.getElementById('ref-input').click()">
+                  Choose Photo
+                </button>
+              </div>
+              <input type="file" id="ref-input" accept="image/*" hidden/>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-primary" id="process-btn" type="button">
+          <span id="process-btn-text">Count Heads and Analyze Crowd</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="results hidden" id="results">
+      <div class="summary-bar">
+        <div class="sum-card">
+          <span class="sum-val" id="sum-persons">0</span>
+          <span class="sum-label">Total Headcount</span>
+        </div>
+        <div class="sum-card">
+          <span class="sum-val" id="sum-faces">0</span>
+          <span class="sum-label">Faces Detected</span>
+        </div>
+        <div class="sum-card" id="sum-match-card" style="display:none">
+          <span class="sum-val" id="sum-matches" style="color:var(--green)">0</span>
+          <span class="sum-label">Matches Found</span>
+        </div>
+        <div class="sum-card" id="sum-enhanced-card">
+          <span class="sum-val" id="sum-enhanced">None</span>
+          <span class="sum-label">Enhancement</span>
+        </div>
+        <div class="sum-card" id="sum-blur-card">
+          <span class="sum-val" id="sum-blur">0</span>
+          <span class="sum-label">Blur Score</span>
+        </div>
+        <div class="sum-card" id="sum-frames-card" style="display:none">
+          <span class="sum-val" id="sum-frames">0</span>
+          <span class="sum-label">Frames Sampled</span>
+        </div>
+      </div>
+
+      <div class="img-section" id="img-section">
+        <div class="img-tabs-row">
+          <div class="img-tabs">
+            <button class="img-tab active" data-target="tab-annotated" type="button">Detected and Counted</button>
+            <button class="img-tab" data-target="tab-enhanced" id="tab-enhanced-btn" type="button">Enhanced</button>
+            <button class="img-tab" data-target="tab-original" type="button">Original</button>
+          </div>
+          <a id="download-annotated-btn" class="btn-outline small" download="ZENSTRO_Headcount.jpg" href="#">
+            Download Annotated
+          </a>
+        </div>
+        <div class="img-panels">
+          <div class="img-panel active" id="tab-annotated">
+            <img id="img-annotated" src="" alt="Annotated crowd detection"/>
+          </div>
+          <div class="img-panel" id="tab-enhanced">
+            <img id="img-enhanced" src="" alt="Enhanced image"/>
+          </div>
+          <div class="img-panel" id="tab-original">
+            <img id="img-original" src="" alt="Original image"/>
           </div>
         </div>
       </div>
 
-      <button class="btn-primary" id="process-btn">
-        <span id="process-btn-text">⚡ Run Analysis</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- Progress bar (video) -->
-  <div class="progress-wrap hidden" id="progress-wrap">
-    <div class="progress-label" id="progress-label">Processing video...</div>
-    <div class="progress-bar-bg">
-      <div class="progress-bar-fill" id="progress-bar-fill"></div>
-    </div>
-    <div class="progress-pct" id="progress-pct">0%</div>
-  </div>
-
-  <!-- Results -->
-  <div class="results hidden" id="results">
-
-    <!-- Summary bar -->
-    <div class="summary-bar">
-      <div class="sum-card">
-        <span class="sum-val" id="sum-persons">0</span>
-        <span class="sum-label">Persons Found</span>
-      </div>
-      <div class="sum-card" id="sum-match-card" style="display:none">
-        <span class="sum-val" id="sum-matches" style="color:var(--green)">0</span>
-        <span class="sum-label">Matches Found</span>
-      </div>
-      <div class="sum-card" id="sum-enhanced-card">
-        <span class="sum-val" id="sum-enhanced">—</span>
-        <span class="sum-label">Enhancement</span>
-      </div>
-      <div class="sum-card" id="sum-blur-card">
-        <span class="sum-val" id="sum-blur">—</span>
-        <span class="sum-label">Blur Score</span>
-      </div>
-      <div class="sum-card" id="sum-frames-card" style="display:none">
-        <span class="sum-val" id="sum-frames">—</span>
-        <span class="sum-label">Frames Sampled</span>
-      </div>
-    </div>
-
-    <!-- Image comparison -->
-    <div class="img-section" id="img-section">
-      <div class="img-tabs">
-        <button class="img-tab active" data-target="tab-annotated">Detected</button>
-        <button class="img-tab" data-target="tab-enhanced" id="tab-enhanced-btn">Enhanced</button>
-        <button class="img-tab" data-target="tab-original">Original</button>
-      </div>
-      <div class="img-panels">
-        <div class="img-panel active" id="tab-annotated">
-          <img id="img-annotated" src="" alt="Annotated"/>
+      <div class="crops-section">
+        <div class="crops-header">
+          <h3>Detected Individuals</h3>
+          <span class="crops-count" id="crops-count">0 detected</span>
         </div>
-        <div class="img-panel" id="tab-enhanced">
-          <img id="img-enhanced" src="" alt="Enhanced"/>
-        </div>
-        <div class="img-panel" id="tab-original">
-          <img id="img-original" src="" alt="Original"/>
+        <div class="crops-grid" id="crops-grid"></div>
+        <div class="no-persons hidden" id="no-persons">
+          <p>No persons detected in this media.</p>
         </div>
       </div>
-    </div>
 
-    <!-- Person crops -->
-    <div class="crops-section">
-      <div class="crops-header">
-        <h3>Detected Persons</h3>
-        <span class="crops-count" id="crops-count">0 found</span>
-      </div>
-      <div class="crops-grid" id="crops-grid"></div>
-      <div class="no-persons hidden" id="no-persons">
-        <span>🔍</span>
-        <p>No persons detected in this media.</p>
+      <div style="text-align:center;margin-top:2rem">
+        <button class="btn-outline" id="reset-btn" type="button">Analyze Another File</button>
       </div>
     </div>
+  </section>
 
-    <!-- Reset -->
-    <div style="text-align:center;margin-top:2rem">
-      <button class="btn-outline" id="reset-btn">↺ Analyze Another File</button>
+  <!-- MODE 3: VIDEO PERSON FINDER -->
+  <section id="mode-video" class="mode-panel">
+    <div class="upload-panel" id="video-upload-panel">
+      <div class="upload-zone" id="video-drop-zone">
+        <div class="uz-icon-box" aria-hidden="true">
+          <svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg>
+        </div>
+        <p class="uz-title">Drop an event video file here</p>
+        <p class="uz-sub">MP4, AVI, MOV, MKV, WEBM up to 1 GB</p>
+        <button class="btn-outline" type="button" onclick="event.stopPropagation(); document.getElementById('video-file-input').click()">
+          Browse Video
+        </button>
+        <input type="file" id="video-file-input" accept="video/*" hidden/>
+      </div>
+
+      <div class="file-preview hidden" id="video-file-preview">
+        <div class="fp-info">
+          <span class="fp-icon-box" aria-hidden="true">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg>
+          </span>
+          <div>
+            <div class="fp-name" id="video-fp-name">video.mp4</div>
+            <div class="fp-size" id="video-fp-size">0 MB</div>
+          </div>
+          <button class="fp-clear" id="video-fp-clear" type="button" aria-label="Clear video">x</button>
+        </div>
+
+        <div class="ref-section">
+          <div class="ref-toggle" id="video-ref-toggle">
+            <span class="ref-toggle-icon" id="video-ref-toggle-icon">+</span>
+            <span>Search for a specific person in video <span class="ref-optional">Optional</span></span>
+          </div>
+          <div class="ref-body hidden" id="video-ref-body">
+            <p class="ref-hint">Upload a selfie of the person you want to locate across sampled video frames.</p>
+            <div class="ref-upload">
+              <div class="ref-preview hidden" id="video-ref-preview">
+                <img id="video-ref-img" src="" alt="Reference"/>
+                <button class="ref-clear-btn" id="video-ref-clear" type="button" aria-label="Remove video reference">x</button>
+              </div>
+              <div class="ref-placeholder" id="video-ref-placeholder">
+                <p>Upload reference photo</p>
+                <button class="btn-outline small" type="button" onclick="event.stopPropagation(); document.getElementById('video-ref-input').click()">
+                  Choose Photo
+                </button>
+              </div>
+              <input type="file" id="video-ref-input" accept="image/*" hidden/>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-primary" id="video-process-btn" type="button">
+          <span id="video-process-text">Analyze Video</span>
+        </button>
+      </div>
     </div>
-  </div>
+
+    <div class="progress-wrap hidden" id="progress-wrap">
+      <div class="progress-head">
+        <span class="progress-label" id="progress-label">Processing video frames...</span>
+        <span class="progress-pct" id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress-bar-fill"></div>
+      </div>
+    </div>
+
+    <div id="video-results-anchor"></div>
+  </section>
 
 </main>
+
+<!-- CAPABILITIES -->
+<section class="info-section" id="capabilities">
+  <div class="info-inner">
+    <div class="section-head">
+      <p class="section-kicker">ZENSTRO.IN &middot; SYSTEM CAPABILITIES</p>
+      <h2>Built for Large Event Albums and Dense Crowd Counts</h2>
+      <p>Designed for photographers, wedding teams, campus organizers, and event operations handling hundreds or thousands of images.</p>
+    </div>
+
+    <div class="card-grid-4">
+      <article class="info-card">
+        <h3>1-Click Person Retrieval</h3>
+        <p>Upload one reference selfie or click any detected face in the indexed album to retrieve every photo containing that individual using 128-D facial embeddings.</p>
+      </article>
+      <article class="info-card">
+        <h3>100+ Crowd Headcount</h3>
+        <p>Multi-scale tiled detection combined with face fusion counts dense crowds and partially visible heads in back rows without splitting people across tile borders.</p>
+      </article>
+      <article class="info-card">
+        <h3>Chunked Folder and ZIP Indexing</h3>
+        <p>Upload individual images, nested folders, or ZIP archives in automatic batches so large event sets process cleanly without exceeding browser limits.</p>
+      </article>
+      <article class="info-card">
+        <h3>Direct ZIP Export</h3>
+        <p>Inspect matched photos with highlighted bounding boxes and download every matched original file as a single ZIP archive in one click.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- WORKFLOW -->
+<section class="info-section alt" id="how-it-works">
+  <div class="info-inner">
+    <div class="section-head">
+      <h2>Three-Step Workflow</h2>
+      <p>From raw event folder to sorted individual photo delivery.</p>
+    </div>
+
+    <div class="card-grid-3">
+      <article class="info-card">
+        <span class="step-num">01</span>
+        <h3>Upload Photos, Folder, or ZIP</h3>
+        <p>Drop your event images or select a folder. Choose Smart Event mode, Dense Crowd 100+ mode, or Fast Faces Only mode for maximum indexing speed.</p>
+      </article>
+      <article class="info-card">
+        <span class="step-num">02</span>
+        <h3>Automatic Headcount and Face Indexing</h3>
+        <p>Each photo is evaluated for blur, sharpened if needed, counted for total headcount, and indexed by facial identity vectors inside your temporary session.</p>
+      </article>
+      <article class="info-card">
+        <span class="step-num">03</span>
+        <h3>Search and Download in One Click</h3>
+        <p>Upload a target selfie or click a face tile to isolate every photo of that person, tune strictness if needed, and download all matches as a ZIP.</p>
+      </article>
+    </div>
+
+    <div class="cta-banner">
+      <div class="cta-copy">
+        <p class="section-kicker">ZENSTRO &middot; ZENSTRO.IN</p>
+        <h3>Custom Event Photo Delivery and Enterprise Deployment</h3>
+        <p>Need branded photo discovery portals for studios, campuses, or event agencies? Visit zenstro.in or contact the ZENSTRO engineering team directly.</p>
+      </div>
+      <div class="cta-actions">
+        <a href="https://zenstro.in" target="_blank" rel="noopener" class="btn-primary compact">Visit zenstro.in</a>
+        <a href="https://wa.me/918395897002" target="_blank" rel="noopener" class="btn-outline">Contact on WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ (Matches FAQPage JSON-LD for Google Rich Results and Search Engines) -->
+<section class="info-section" id="faq">
+  <div class="info-inner">
+    <div class="section-head">
+      <p class="section-kicker">FREQUENTLY ASKED QUESTIONS</p>
+      <h2>Common Questions About ZENSTRO PhotoFinder</h2>
+    </div>
+
+    <div class="faq-list">
+      <details class="faq-item" open>
+        <summary>How do I find all photos of one person in thousands of event pictures?</summary>
+        <p>Select your event photos, folder, or ZIP archive in the Event Album Finder tab to index all faces. Then upload one reference selfie or click any detected face thumbnail to retrieve every matching photo in one click and export them as a ZIP archive.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How does headcounting work for crowds of 100 or more people?</summary>
+        <p>ZENSTRO PhotoFinder runs multi-scale tiled person detection combined with face detection. Any visible back-row head missed by body boxes is added to the count, while internal tile-edge filtering prevents split bodies from being double counted.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Does face search still work if someone changes clothes or lighting changes?</summary>
+        <p>Yes. The matcher compares 128-dimensional aligned facial identity vectors extracted from facial landmarks rather than clothing colors, so matches remain consistent across different outfits and lighting conditions.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Which file formats and batch sizes are supported?</summary>
+        <p>The batch indexer accepts JPG, JPEG, PNG, BMP, WEBP, TIFF images, entire folders, and ZIP archives, uploading files in chunked batches so large albums process reliably without browser timeouts.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How long are uploaded event photos stored?</summary>
+        <p>Event photos are kept only in temporary session storage during your active session. Clicking New Event deletes all session files immediately, and inactive sessions expire automatically after 4 hours.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- Photo Lightbox Modal -->
+<div class="modal hidden" id="photo-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-backdrop" id="modal-backdrop"></div>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <strong id="modal-title">photo.jpg</strong>
+        <span class="modal-meta" id="modal-meta"></span>
+      </div>
+      <div class="modal-actions">
+        <label class="modal-toggle">
+          <input type="checkbox" id="modal-annot-toggle" checked/>
+          <span>Show Detection Boxes</span>
+        </label>
+        <a id="modal-download" class="btn-outline small" href="#" download>Download Original</a>
+        <button class="fp-clear" id="modal-close" type="button" aria-label="Close modal">x</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <img id="modal-img" src="" alt="Photo preview"/>
+    </div>
+  </div>
+</div>
 
 <!-- Footer -->
 <footer class="footer">
   <div class="footer-inner">
     <div class="footer-top">
       <div class="footer-brand-col">
-        <img src="/static/logo.png" alt="ZENSTRO" class="footer-logo"/>
-        <p class="footer-tagline">AI-Powered Visual Intelligence Platform</p>
-        <p class="footer-copy">Made by <strong>ZENSTRO</strong> &copy; 2026</p>
+        <img src="/static/logo.png" alt="ZENSTRO" class="footer-logo" width="120" height="36"/>
+        <p class="footer-tagline">Event Photo Retrieval and Crowd Headcount Software by ZENSTRO</p>
+        <p class="footer-copy">Built by <strong>ZENSTRO</strong> &middot; <a href="https://zenstro.in" target="_blank" rel="noopener" class="footer-inline-link">zenstro.in</a> &copy; 2026</p>
       </div>
 
       <div class="footer-col">
-        <h4>Company</h4>
-        <a href="https://www.zenstro.space" target="_blank">www.zenstro.space</a>
-        <a href="https://www.shubham.zenstro.space" target="_blank">www.shubham.zenstro.space</a>
+        <h4>Platform</h4>
+        <a href="https://zenstro.in" target="_blank" rel="noopener">zenstro.in</a>
+        <a href="#workspace">Event Photo Finder</a>
+        <a href="#faq">FAQ</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms and Conditions</a>
       </div>
 
       <div class="footer-col">
-        <h4>CEO — Shubham Pathak</h4>
+        <h4>Contact ZENSTRO</h4>
         <a href="mailto:ceo@zenstro.space">ceo@zenstro.space</a>
-        <a href="https://wa.me/918395897002" target="_blank">+91 83958 97002 (WhatsApp)</a>
-        <a href="tel:+918395897002">+91 83958 97002 (Call)</a>
+        <a href="https://wa.me/918395897002" target="_blank" rel="noopener">+91 83958 97002 (WhatsApp)</a>
+        <a href="tel:+918395897002">+91 83958 97002 (Phone)</a>
       </div>
     </div>
 
     <div class="footer-bottom">
-      <span>VisionSuite &nbsp;·&nbsp; Built by ZENSTRO &nbsp;·&nbsp; All rights reserved 2026</span>
+      <span>ZENSTRO PhotoFinder &middot; <a href="https://zenstro.in" target="_blank" rel="noopener">zenstro.in</a> &middot; <a href="/privacy">Privacy Policy</a> &middot; <a href="/terms">Terms and Conditions</a> &middot; All rights reserved 2026</span>
     </div>
   </div>
 </footer>
 
-<div class="watermark">Made by ZENSTRO</div>
-
-<script src="/static/js/app.js"></script>
 </body>
 </html>

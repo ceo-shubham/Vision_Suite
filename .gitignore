@@ -1,5 +1,8 @@
 *.pt
 *.pth
+*.onnx
+models/
+sessions/
 uploads/
 __pycache__/
 *.pyc
